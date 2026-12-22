@@ -3312,6 +3312,21 @@ class DataFrame(FrameBase):
         else:
             return axis
 
+    @derived_from(pd.DataFrame)
+    def set_axis(self, labels, *, axis=0, copy=None):
+        axis = self._validate_axis(axis)
+        if axis == 0:
+            raise NotImplementedError(
+                "Dask DataFrame does not support setting row labels"
+            )
+        return self.map_partitions(
+            M.set_axis,
+            labels,
+            axis=axis,
+            copy=copy,
+            clear_divisions=False,
+        )
+
     @derived_from(pd.DataFrame, ua_args=["index"])
     def rename(self, index=None, columns=None):
         if index is not None:
